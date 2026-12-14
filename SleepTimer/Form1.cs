@@ -28,7 +28,6 @@ namespace SleepTimer
             DwmSetWindowAttribute(this.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
 
             this.StartPosition = FormStartPosition.Manual;
-            this.FormBorderStyle = FormBorderStyle.FixedToolWindow; // Clean, thin border
             this.ShowInTaskbar = false;
             this.TopMost = true;
             this.Size = new Size(400, 320);
@@ -143,5 +142,19 @@ namespace SleepTimer
             }
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Hide();
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
