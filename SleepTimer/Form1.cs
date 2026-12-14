@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 
 namespace SleepTimer
 {
@@ -6,6 +7,8 @@ namespace SleepTimer
     {
         private bool isExiting = false;
         private bool allowVisible = false;
+        private System.Windows.Forms.Timer countdownTimer = new System.Windows.Forms.Timer();
+        private TimeSpan remainingTime;
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -16,6 +19,7 @@ namespace SleepTimer
         public Form1()
         {
             InitializeComponent();
+            SetupSleepTimer();
 
             // 1. Remove the classic title bar and borders
             this.FormBorderStyle = FormBorderStyle.None;
@@ -32,6 +36,121 @@ namespace SleepTimer
             this.TopMost = true;
             this.Size = new Size(400, 320);
 
+
+
+        }
+
+        private void SetupSleepTimer()
+        {
+            comboBox1.SelectedIndex = 0; // Default to 30 minutes
+            radioButton1.Checked = true;        // Default to Sleep
+
+            StyleButtonByState(button2, Color.FromArgb(255, 255, 255), Color.FromArgb(65, 65, 65)); // Blue when enabled, dim gray when disabled
+            StyleButtonByState(button3, Color.FromArgb(255, 255, 255), Color.FromArgb(65, 65, 65)); // Red when enabled, dim gray when disabled
+            button3.Enabled = false;
+
+            Color accent = Color.FromArgb(255, 255, 255);
+            Color normalBorder = Color.FromArgb(150, 150, 150);
+            Color disabledBorder = Color.FromArgb(55, 55, 55);
+
+            StyleToggleRadioButton(radioButton1, accent, normalBorder, disabledBorder);
+            StyleToggleRadioButton(radioButton2, accent, normalBorder, disabledBorder);
+
+            // Configure the 1-second timer
+            countdownTimer.Interval = 1000;
+            countdownTimer.Tick += CountdownTimer_Tick;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            int minutes = GetSelectedMinutes();
+            if (minutes <= 0) return;
+
+            remainingTime = TimeSpan.FromMinutes(minutes);
+            UpdateCountdownDisplay();
+
+            // Lock inputs while running
+            button2.Enabled = false;
+            button3.Enabled = true;
+            comboBox1.Enabled = false;
+            radioButton1.Enabled = false;
+            radioButton2.Enabled = false;
+
+            countdownTimer.Start();
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            countdownTimer.Stop();
+
+            // Re-enable inputs
+            button2.Enabled = true;
+            button3.Enabled = false;
+            comboBox1.Enabled = true;
+            radioButton1.Enabled = true;
+            radioButton2.Enabled = true;
+
+            label2.Text = "Timer stopped";
+            notifyIcon1.Text = "Sleep Timer (Idle)";
+        }
+
+        private void CountdownTimer_Tick(object sender, EventArgs e)
+        {
+            remainingTime = remainingTime.Subtract(TimeSpan.FromSeconds(1));
+
+            if (remainingTime.TotalSeconds <= 0)
+            {
+                countdownTimer.Stop();
+                ExecutePowerAction();
+            }
+            else
+            {
+                UpdateCountdownDisplay();
+            }
+        }
+
+        private void ExecutePowerAction()
+        {
+            // Reset UI state before sleeping so it's ready when the PC wakes back up
+            button3_Click(this, EventArgs.Empty);
+
+            if (radioButton1.Checked)
+            {
+                // Puts the PC into Sleep (Hibernate = false, ForceCritical = false, DisableWakeEvent = false)
+                Application.SetSuspendState(PowerState.Suspend, false, false);
+            }
+            else if (radioButton2.Checked)
+            {
+                // Shuts down Windows cleanly (/s = shutdown, /t 0 = immediately)
+                Process.Start(new ProcessStartInfo("shutdown", "/s /t 0")
+                {
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                });
+            }
+        }
+
+        private int GetSelectedMinutes()
+        {
+            return comboBox1.SelectedIndex switch
+            {
+                0 => 30,
+                1 => 60,
+                2 => 90,
+                3 => 120,
+                4 => 150,
+                5 => 180,
+                6 => 210,
+                _ => 30
+            };
+        }
+
+        private void UpdateCountdownDisplay()
+        {
+            string formatted = remainingTime.ToString(@"hh\:mm\:ss");
+            label2.Text = formatted;
+            // Update the tray icon hover tooltip so you can check time without opening the popup
+            notifyIcon1.Text = $"Sleep Timer: {formatted} left";
         }
 
         private void Form1_Resize(object sender, EventArgs e)
@@ -42,6 +161,52 @@ namespace SleepTimer
                 this.ShowInTaskbar = false;
                 notifyIcon1.Visible = true;
             }
+        }
+
+        private void StyleButtonByState(Button btn, Color enabledBorder, Color disabledBorder)
+        {
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.FlatAppearance.BorderSize = 1;
+
+            // Apply initial color immediately
+            btn.FlatAppearance.BorderColor = btn.Enabled ? enabledBorder : disabledBorder;
+
+            // Automatically update whenever btn.Enabled changes
+            btn.EnabledChanged += (s, e) =>
+            {
+                btn.FlatAppearance.BorderColor = btn.Enabled ? enabledBorder : disabledBorder;
+            };
+        }
+
+        private void StyleToggleRadioButton(RadioButton rb, Color activeBorder, Color inactiveBorder, Color disabledBorder)
+        {
+            rb.Appearance = Appearance.Button;
+            rb.FlatStyle = FlatStyle.Flat;
+            rb.FlatAppearance.BorderSize = 2;
+            rb.TextAlign = ContentAlignment.MiddleCenter;
+
+            void UpdateStyle()
+            {
+                if (!rb.Enabled)
+                {
+                    rb.FlatAppearance.BorderColor = disabledBorder;
+                    rb.BackColor = Color.FromArgb(38, 38, 38);
+                }
+                else if (rb.Checked)
+                {
+                    rb.FlatAppearance.BorderColor = activeBorder;
+                    rb.BackColor = Color.FromArgb(45, 55, 70); // Subtle highlight when selected
+                }
+                else
+                {
+                    rb.FlatAppearance.BorderColor = inactiveBorder;
+                    rb.BackColor = Color.FromArgb(45, 45, 45);
+                }
+            }
+
+            UpdateStyle();
+            rb.CheckedChanged += (s, e) => UpdateStyle();
+            rb.EnabledChanged += (s, e) => UpdateStyle();
         }
 
         private void notifyIcon1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -152,9 +317,14 @@ namespace SleepTimer
 
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void radioButton1_CheckedChanged(object sender, EventArgs e)
+        {
+            // Add your logic here for when radioButton1's checked state changes.
         }
     }
 }

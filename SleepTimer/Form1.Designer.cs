@@ -43,6 +43,7 @@
             groupBox2 = new GroupBox();
             button2 = new Button();
             button3 = new Button();
+            label2 = new Label();
             contextMenuStrip1.SuspendLayout();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
@@ -107,7 +108,9 @@
             // 
             // comboBox1
             // 
+            comboBox1.FlatStyle = FlatStyle.Flat;
             comboBox1.FormattingEnabled = true;
+            comboBox1.Items.AddRange(new object[] { "30min", "1h", "1h 30min", "2h", "2h 30min", "3h", "3h 30min" });
             comboBox1.Location = new Point(6, 30);
             comboBox1.Name = "comboBox1";
             comboBox1.Size = new Size(182, 33);
@@ -121,38 +124,40 @@
             groupBox1.ForeColor = Color.MintCream;
             groupBox1.Location = new Point(12, 56);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(354, 66);
+            groupBox1.Size = new Size(354, 92);
             groupBox1.TabIndex = 4;
             groupBox1.TabStop = false;
             groupBox1.Text = "Action";
             // 
             // radioButton2
             // 
-            radioButton2.AutoSize = true;
-            radioButton2.Location = new Point(207, 25);
+            radioButton2.FlatStyle = FlatStyle.Flat;
+            radioButton2.Location = new Point(183, 27);
             radioButton2.Name = "radioButton2";
-            radioButton2.Size = new Size(141, 29);
+            radioButton2.Size = new Size(128, 50);
             radioButton2.TabIndex = 1;
-            radioButton2.TabStop = true;
-            radioButton2.Text = "radioButton2";
+            radioButton2.Text = "Shut Down";
             radioButton2.UseVisualStyleBackColor = true;
+            radioButton2.CheckedChanged += radioButton2_CheckedChanged;
             // 
             // radioButton1
             // 
-            radioButton1.AutoSize = true;
-            radioButton1.Location = new Point(6, 25);
+            radioButton1.Checked = true;
+            radioButton1.FlatStyle = FlatStyle.Flat;
+            radioButton1.Location = new Point(49, 27);
             radioButton1.Name = "radioButton1";
-            radioButton1.Size = new Size(141, 29);
+            radioButton1.Size = new Size(128, 50);
             radioButton1.TabIndex = 0;
             radioButton1.TabStop = true;
-            radioButton1.Text = "radioButton1";
+            radioButton1.Text = "Sleep";
             radioButton1.UseVisualStyleBackColor = true;
+            radioButton1.CheckedChanged += radioButton1_CheckedChanged;
             // 
             // groupBox2
             // 
             groupBox2.Controls.Add(comboBox1);
             groupBox2.ForeColor = Color.MintCream;
-            groupBox2.Location = new Point(12, 128);
+            groupBox2.Location = new Point(12, 150);
             groupBox2.Name = "groupBox2";
             groupBox2.Size = new Size(195, 74);
             groupBox2.TabIndex = 5;
@@ -161,8 +166,12 @@
             // 
             // button2
             // 
-            button2.BackColor = Color.FromArgb(0, 192, 0);
-            button2.Location = new Point(254, 140);
+            button2.BackColor = Color.DarkGreen;
+            button2.FlatAppearance.BorderSize = 2;
+            button2.FlatStyle = FlatStyle.Flat;
+            button2.Font = new Font("Segoe UI Variable Display", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            button2.ForeColor = Color.MintCream;
+            button2.Location = new Point(254, 162);
             button2.Name = "button2";
             button2.Size = new Size(112, 34);
             button2.TabIndex = 6;
@@ -172,13 +181,28 @@
             // 
             // button3
             // 
-            button3.BackColor = Color.FromArgb(192, 0, 0);
-            button3.Location = new Point(254, 190);
+            button3.BackColor = Color.DarkRed;
+            button3.Enabled = false;
+            button3.FlatAppearance.BorderSize = 2;
+            button3.FlatStyle = FlatStyle.Flat;
+            button3.Font = new Font("Segoe UI Variable Display", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            button3.ForeColor = Color.MintCream;
+            button3.Location = new Point(254, 212);
             button3.Name = "button3";
             button3.Size = new Size(112, 34);
             button3.TabIndex = 7;
             button3.Text = "Stop";
             button3.UseVisualStyleBackColor = false;
+            button3.Click += button3_Click;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.ForeColor = Color.MintCream;
+            label2.Location = new Point(12, 234);
+            label2.Name = "label2";
+            label2.Size = new Size(0, 25);
+            label2.TabIndex = 8;
             // 
             // Form1
             // 
@@ -186,6 +210,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(32, 32, 32);
             ClientSize = new Size(378, 264);
+            Controls.Add(label2);
             Controls.Add(button3);
             Controls.Add(button2);
             Controls.Add(groupBox2);
@@ -202,7 +227,6 @@
             Resize += Form1_Resize;
             contextMenuStrip1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
             groupBox2.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
@@ -223,5 +247,6 @@
         private GroupBox groupBox2;
         private Button button2;
         private Button button3;
+        private Label label2;
     }
 }
