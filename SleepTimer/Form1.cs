@@ -11,7 +11,7 @@ namespace SleepTimer
         private TimeSpan remainingTime;
 
         [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, uint attrSize);
 
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWCP_ROUND = 2; // Standard rounded corners
@@ -59,6 +59,8 @@ namespace SleepTimer
             // Configure the 1-second timer
             countdownTimer.Interval = 1000;
             countdownTimer.Tick += CountdownTimer_Tick;
+
+            label2.Text = "00:30:00";
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -153,16 +155,6 @@ namespace SleepTimer
             notifyIcon1.Text = $"Sleep Timer: {formatted} left";
         }
 
-        private void Form1_Resize(object sender, EventArgs e)
-        {
-            if (this.WindowState == FormWindowState.Minimized)
-            {
-                this.Hide();
-                this.ShowInTaskbar = false;
-                notifyIcon1.Visible = true;
-            }
-        }
-
         private void StyleButtonByState(Button btn, Color enabledBorder, Color disabledBorder)
         {
             btn.FlatStyle = FlatStyle.Flat;
@@ -207,19 +199,6 @@ namespace SleepTimer
             UpdateStyle();
             rb.CheckedChanged += (s, e) => UpdateStyle();
             rb.EnabledChanged += (s, e) => UpdateStyle();
-        }
-
-        private void notifyIcon1_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            ShowFromTray();
-        }
-
-        private void ShowFromTray()
-        {
-            this.Show();
-            this.WindowState = FormWindowState.Normal;
-            this.ShowInTaskbar = true;
-            notifyIcon1.Visible = false;
         }
 
         private void showToolStripMenuItem_Click(object sender, EventArgs e)
@@ -307,6 +286,13 @@ namespace SleepTimer
             }
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            int preference = DWMWCP_ROUND;
+            DwmSetWindowAttribute(this.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             this.Hide();
@@ -314,7 +300,11 @@ namespace SleepTimer
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            int minutes = GetSelectedMinutes();
+            if (minutes <= 0) return;
 
+            remainingTime = TimeSpan.FromMinutes(minutes);
+            UpdateCountdownDisplay();
         }
 
         private void radioButton2_CheckedChanged(object sender, EventArgs e)
